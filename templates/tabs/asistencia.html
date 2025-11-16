@@ -1,0 +1,49 @@
+
+<div class="card-like" id="tomar-asistencia">
+  <div class="row g-3">
+    <div class="col-md-3">
+      <label class="form-label">Fecha</label>
+      <input type="date" class="form-control" id="asist-date">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label d-block">Ciclo</label>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="cycle_radio_a" id="a-cycle-basico" value="1">
+        <label class="form-check-label" for="a-cycle-basico">Ciclo Básico</label>
+      </div>
+      <div class="form-check form-check-inline">
+        <input class="form-check-input" type="radio" name="cycle_radio_a" id="a-cycle-superior" value="2">
+        <label class="form-check-label" for="a-cycle-superior">Ciclo Superior</label>
+      </div>
+    </div>
+    <div class="col-md-3" id="a-career-wrap" style="display:none;">
+      <label class="form-label">Carrera (solo Superior)</label>
+      <select class="form-select" id="a-career-select">
+        <option value="">— Elegir —</option>
+        <option value="1">Técnico/a en Informática Profesional y Personal</option>
+        <option value="2">Técnico Químico</option>
+        <option value="3">Técnico en Electromecánica</option>
+        <option value="4">Maestro Mayor de Obras</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Curso</label>
+      <select class="form-select" id="course-asist"></select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Cantidad alumnos</label>
+      <input type="number" min="1" class="form-control" id="contador-total" placeholder="Ej: 30">
+    </div>
+    <div class="col-md-2 align-self-end">
+      <button class="btn btn-outline-primary" id="btn-cargar-asist">Cargar</button>
+      <span class="badge bg-primary ms-2" id="contador-restante" style="display:none;">Restan 0</span>
+    </div>
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('attendance_take') }}" id="form-asistencia" class="mt-3" style="display:none;">
+  <input type="hidden" name="course_id" id="asist-course-id">
+  <input type="hidden" name="date" id="asist-date-hidden">
+  <ul class="list-group" id="lista-asistencia"></ul>
+  <button class="btn btn-success mt-3">Guardar asistencia</button>
+</form>

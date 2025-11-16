@@ -1,0 +1,89 @@
+<!-- templates/modals/modal_asignar_cursos_profesor.html -->
+<div id="modalAsignarCursosProfesor" class="modal">
+    <div class="modal-content modal-lg">
+        <div class="modal-header">
+            <h3 id="nombreProfesorAsignar">Asignar Cursos a Profesor</h3>
+            <button class="modal-close" onclick="cerrarModal('modalAsignarCursosProfesor')">&times;</button>
+        </div>
+
+        <div class="modal-body">
+            <!-- Sección 1: Cursos ya asignados -->
+            <div class="form-section">
+                <h4>📚 Cursos Asignados Actualmente</h4>
+                <div class="table-container" style="max-height: 200px; overflow-y: auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Ciclo</th>
+                                <th>Carrera</th>
+                                <th>Curso</th>
+                                <th>Materia</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cursos-asignados-profesor-tbody">
+                            <!-- Contenido dinámico con JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Sección 2: Formulario para nueva asignación -->
+            <div class="form-section">
+                <h4>➕ Asignar Nuevo Curso</h4>
+                <form id="formAsignarCursoProfesor" method="POST" action="{{ url_for('asignar_profesor') }}">
+                    <input type="hidden" name="profesor_id" id="asignar_profesor_id">
+
+                    <div class="form-row">
+                        <!-- Ciclo (con datos de Jinja) -->
+                        <div class="form-group">
+                            <label for="asignar_ciclo_p">Ciclo *</label>
+                            <select name="ciclo_id" id="asignar_ciclo_p" required 
+                                    onchange="cargarCarrerasAsignarProfesor(); cargarCursosAsignarProfesor();">
+                                <option value="">Seleccionar ciclo...</option>
+                                {% for cycle in cycles %}
+                                    <option value="{{ cycle.id }}">{{ cycle.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Carrera -->
+                        <div class="form-group" id="asignar_carrera_p_group">
+                            <label for="asignar_carrera_p">Carrera</label>
+                            <select name="carrera_id" id="asignar_carrera_p" 
+                                    onchange="cargarCursosAsignarProfesor();">
+                                <option value="">Seleccionar carrera...</option>
+                            </select>
+                        </div>
+
+                        <!-- Curso -->
+                        <div class="form-group">
+                            <label for="asignar_curso_p">Curso *</label>
+                            <select name="curso_id" id="asignar_curso_p" required>
+                                <option value="">Seleccionar curso...</option>
+                            </select>
+                        </div>
+
+                        <!-- Materia -->
+                        <div class="form-group">
+                            <label for="asignar_materia_p">Materia *</label>
+                            <input type="text" name="materia" id="asignar_materia_p" required placeholder="Ej: Álgebra">
+                        </div>
+                    </div>
+
+                    <div class="modal-footer" style="padding-top: 1rem; border-top: none;">
+                        <button type="submit" class="btn btn-success">
+                            <span>✓ Asignar Curso</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal-footer">
+            <button type="button" class="btn btn-outline" onclick="cerrarModal('modalAsignarCursosProfesor')">
+                Cerrar
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,585 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Sistema de Asistencia{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    
+    {% if not current_user.es_jefe() %}
+    <section class="my-courses-section">
+        <h2>
+        {% if current_user.es_preceptor() %}
+            📚 Mis Cursos Asignados
+        {% else %}
+            📚 Mis Cursos
+        {% endif %}
+        </h2>
+        
+        {% if assigned_courses %}
+        <div class="courses-grid">
+            {% for course in assigned_courses %}
+            <div class="course-card">
+                <div class="course-header">
+                    <h3>{{ course.anio }}º Año -{{ course.division }}ª División</h3>
+                    
+                    <span class="course-cycle">{{ course.ciclo.nombre }}</span>
+                    
+                    {% if course.carrera %}
+                    <span class="course-career">({{ course.carrera.nombre }})</span>
+                    {% endif %}
+                </div>
+                
+                {% if current_user.es_profesor() and current_user.profesor.materia %}
+                <div class="course-subject">
+                    <span class="subject-badge">{{ current_user.profesor.materia }}</span>
+                </div>
+                {% endif %}
+                 
+                <div class="course-actions">
+                    
+                    {% if not current_user.es_profesor() %} 
+                    <button class="btn btn-primary" onclick="tomarAsistenciaCurso('{{ course.id }}')">
+                        ✅ Tomar Asistencia
+                    </button>
+                    {% endif %}
+                
+                    {% if current_user.es_profesor() or current_user.es_preceptor() %} 
+                    <button class="btn btn-outline" onclick="verAlumnosCurso('{{ course.id }}')">
+                        👥 Ver Alumnos
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <p>No tienes cursos asignados actualmente.</p>
+            <p class="empty-hint">Contacta al jefe de preceptores para solicitar asignaciones.</p>
+        </div>
+        {% endif %}
+    </section>
+    {% endif %}
+
+    <nav class="tabs-nav">
+        {% if current_user.es_jefe() %}
+        <button class="tab-btn" data-tab="estadisticas">📊 Estadísticas</button>
+        <button class="tab-btn" data-tab="preceptores">👔 Preceptores</button>
+        <button class="tab-btn" data-tab="profesores">🎓 Profesores</button>
+        <button class="tab-btn" data-tab="usuarios">👤 Usuarios</button>
+        {% endif %}
+        
+        <button class="tab-btn" data-tab="asistencia">
+            ✅ Tomar Asistencia
+        </button>
+
+        {% if current_user.es_jefe() or current_user.es_preceptor() or current_user.es_profesor() %}
+        <button class="tab-btn" data-tab="alumnos">👥 Alumnos</button>
+        <button class="tab-btn" data-tab="historial">📊 Historial</button>
+        
+        {% if current_user.es_jefe() or current_user.es_preceptor() or current_user.es_profesor() %}
+        <button class="tab-btn" data-tab="alertas">⚠️ Alertas</button>
+        {% endif %}
+        {% endif %}
+    </nav>
+
+    <div class="tabs-content">
+        
+        {% if current_user.es_jefe() %}
+        <div class="tab-content" id="tab-estadisticas">
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">👥</div>
+                    <div class="stat-info">
+                        <h3 id="total-students">{{ total_students | default('-') }}</h3>
+                        <p>Alumnos Totales</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">👔</div>
+                    <div class="stat-info">
+                        <h3 id="total-preceptors">{{ total_preceptors | default('-') }}</h3>
+                        <p>Preceptores Activos</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎓</div>
+                    <div class="stat-info">
+                        <h3 id="total-teachers">{{ total_teachers | default('-') }}</h3>
+                        <p>Profesores Activos</p>
+                    </div>
+                </div>
+                <div class="stat-card alert-card">
+                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-info">
+                        <h3 id="alert-count-jefe">-</h3>
+                        <p>Alertas +25 Faltas</p>
+                    </div>
+                </div>
+            </section>
+
+            <div class="section-header">
+                <h2>📊 Estadísticas y Reportes</h2>
+            </div>
+            <div class="charts-grid">
+                <div class="chart-container">
+                    <h3>Asistencia Diaria (Últimos 7 días)</h3>
+                    <canvas id="chartAsistenciaDiaria"></canvas>
+                </div>
+                <div class="chart-container">
+                    <h3>Distribución de Asistencia (Total)</h3>
+                    <canvas id="chartDistribucion"></canvas>
+                </div>
+            </div>
+            </div>
+        {% endif %}
+
+        {% if current_user.es_jefe() or current_user.es_preceptor() or current_user.es_profesor() %}
+        <div class="tab-content" id="tab-alumnos">
+            <div class="section-header">
+                <h2>Gestión de Alumnos</h2>
+                <div>
+                    {% if current_user.es_jefe() %}
+                        <button class="btn btn-primary" onclick="abrirModal('modalAlumno')">
+                            ➕ Registrar Alumno (Individual)
+                        </button>
+                        <button class="btn btn-outline" onclick="abrirModal('modalCargaMasiva')">
+                            📚 Carga Masiva (en Bucle)
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="filters-row">
+                <select id="filter-cycle" onchange="cargarCursos()" class="form-control">
+                    <option value="">Todos los Ciclos</option>
+                    {% for cycle in cycles %}
+                    <option value="{{ cycle.id }}">{{ cycle.nombre }}</option>
+                    {% endfor %}
+                </select>
+                <select id="filter-career" onchange="cargarCursos()" class="form-control">
+                    <option value="">Todas las Carreras</option>
+                    {% for career in careers %}
+                    <option value="{{ career.id }}">{{ career.nombre }}</option>
+                    {% endfor %}
+                </select>
+                <select id="filter-course" onchange="cargarAlumnos()" class="form-control">
+                    <option value="">Todos los Cursos</option>
+                </select>
+                <input type="text" id="search-student" placeholder="Buscar por DNI o nombre..." onkeyup="filtrarAlumnos()" class="form-control">
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>DNI</th>
+                            <th>Apellido y Nombre</th>
+                            <th>Curso</th>
+                            <th>Turno</th>
+                            <th>Preceptor</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="students-tbody">
+                        <tr><td colspan="6" class="text-center">Selecciona filtros para ver alumnos</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if current_user.es_jefe() %}
+        <div class="tab-content" id="tab-preceptores">
+            <div class="section-header">
+                <h2>Gestión de Preceptores</h2>
+                <button class="btn btn-primary" onclick="abrirModal('modalPreceptor')">
+                    ➕ Registrar Preceptor
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>DNI</th>
+                            <th>Apellido y Nombre</th>
+                            <th>Turno Mañana</th>
+                            <th>Turno Tarde</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="preceptores-tbody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if current_user.es_jefe() %}
+        <div class="tab-content" id="tab-profesores">
+            <div class="section-header">
+                <h2>Gestión de Profesores</h2>
+                <button class="btn btn-primary" onclick="abrirModal('modalProfesor')">
+                    ➕ Registrar Profesor
+                </button>
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>DNI</th>
+                            <th>Apellido y Nombre</th>
+                            <th>Materia</th>
+                            <th>Email</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="profesores-tbody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if current_user.es_jefe() %}
+        <div class="tab-content" id="tab-usuarios">
+            <div class="section-header">
+                <h2>Usuarios del Sistema</h2>
+                <a href="{{ url_for('register') }}" class="btn btn-primary">
+                    ➕ Crear Usuario
+                </a>
+            </div>
+            <div class="info-box">
+                <strong>ℹ️ Importante:</strong> Antes de crear un usuario para preceptor o profesor, 
+                asegúrate de haberlo registrado en su sección correspondiente.
+            </div>
+            <div class="table-container">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Email</th>
+                            <th>Rol</th>
+                            <th>Vinculado a</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usuarios-tbody">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="tab-content" id="tab-asistencia">
+            <div class="section-header">
+                <h2>✅ Tomar Asistencia</h2>
+            </div>
+            <form method="POST" action="{{ url_for('tomar_asistencia') }}" id="attendance-form">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="attendance-date">Fecha:</label>
+                        <input type="date" name="date" id="attendance-date" required class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="asistencia-ciclo">Ciclo *</label>
+                        <select id="asistencia-ciclo" required class="form-control">
+                            <option value="">Seleccionar ciclo...</option>
+                            {% for cycle in cycles %}
+                            <option value="{{ cycle.id }}">{{ cycle.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group" id="asistencia-carrera-group" style="grid-column: span 2;">
+                        <label for="asistencia-carrera">Carrera</label>
+                        <select id="asistencia-carrera" class="form-control">
+                            <option value="">N/A para Ciclo Básico</option>
+                            {% for career in careers %}
+                            <option value="{{ career.id }}">{{ career.nombre }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="attendance-course">Curso *</label> 
+                        <select name="course_id" id="attendance-course" required class="form-control">
+                            <option value="">Primero selecciona ciclo...</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="align-self: flex-end;">
+                        <button type="button" class="btn btn-primary" onclick="cargarAlumnosAsistencia()">
+                            📋 Cargar Alumnos
+                        </button>
+                    </div>
+                </div>
+                <div id="attendance-list" class="hidden">
+                    <div class="table-container">
+                        <table class="attendance-table">
+                            <thead>
+                                <tr>
+                                    <th>Alumno</th>
+                                    <th>Presente</th>
+                                    <th>Ausente</th>
+                                    <th>Tardanza</th>
+                                    <th>Con Uniforme</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendance-tbody">
+                                </tbody>
+                        </table>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-success">
+                            💾 Guardar Asistencia
+                        </button>
+                        <button type="button" class="btn btn-outline" onclick="resetAsistencia()">
+                            Cancelar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div> <div class="tab-content" id="tab-historial">
+            <div class="section-header">
+                <h2>📊 Historial de Asistencia</h2>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>DNI del Alumno:</label>
+                    <input type="text" id="historial-dni" placeholder="Ingrese DNI" class="form-control">
+                </div>
+                <div class="form-group">
+                    <label>Mes:</label>
+                    <select id="historial-mes" class="form-control">
+                        <option value="">Todos</option>
+                        <option value="1">Enero</option>
+                        <option value="2">Febrero</option>
+                        <option value="3">Marzo</option>
+                        <option value="4">Abril</option>
+                        <option value="5">Mayo</option>
+                        <option value="6">Junio</option>
+                        <option value="7">Julio</option>
+                        <option value="8">Agosto</option>
+                        <option value="9">Septiembre</option>
+                        <option value="10">Octubre</option>
+                        <option value="11">Noviembre</option>
+                        <option value="12">Diciembre</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Año:</label>
+                    <select id="historial-anio" class="form-control">
+                        <option value="">Todos</option>
+                        <option value="2025">2025</option>
+                        <option value="2024">2024</option>
+                    </select>
+                </div>
+                <div class="form-group" style="align-self: flex-end;">
+                    <button class="btn btn-primary" onclick="buscarHistorial()">
+                        🔍 Buscar
+                    </button>
+                </div>
+            </div>
+            <div id="historial-resultado" class="hidden">
+                </div>
+        </div> {% if current_user.es_jefe() or current_user.es_preceptor() or current_user.es_profesor() %}
+        <div class="tab-content" id="tab-alertas">
+            <div class="top-lists" style="margin-bottom: 2rem;">
+                <div class="top-list">
+                    <h3>⚠️ Top 5 en Riesgo (10-24 faltas)</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Alumno</th>
+                                    <th>Curso</th>
+                                    <th>Faltas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="top-riesgo-tbody">
+                                <tr><td colspan="3" class="text-center">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="top-list">
+                    <h3>✅ Top 5 Mejor Asistencia (0-5 faltas)</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Alumno</th>
+                                    <th>Curso</th>
+                                    <th>Faltas</th>
+                                </tr>
+                            </thead>
+                            <tbody id="top-mejores-tbody">
+                                <tr><td colspan="3" class="text-center">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="section-header">
+                <h2>🚨 Alertas Graves (+25 Faltas)</h2>
+                <p class="subtitle">Alumnos que superaron el límite de 25 faltas.</p>
+            </div>
+            <div id="alertas-container">
+                <div class="loading">Cargando alertas...</div>
+            </div>
+        </div> {% endif %}
+
+    </div> </div>
+
+{% include 'modals/modal_alumno.html' %}
+{% include 'modals/modal_preceptor.html' %}
+{% include 'modals/modal_profesor.html' %}
+{% include 'modals/modal_carga_masiva.html' %}
+{% include 'modals/modal_asignar_cursos.html' %}
+{% include 'modals/modal_asignar_cursos_profesor.html' %}
+
+
+<style>
+.stats-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+.summary-card {
+    background: white;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+.summary-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    color: white;
+}
+.summary-content h3 {
+    font-size: 2rem;
+    color: var(--gray-800);
+    margin-bottom: 0.25rem;
+}
+.summary-content p {
+    color: var(--gray-600);
+    font-size: 0.875rem;
+    margin-bottom: 0.5rem;
+}
+.trend {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    display: inline-block;
+}
+.trend.up { background: #e8f5e9; color: #2e7d32; }
+.trend.down { background: #ffebee; color: #c62828; }
+.charts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+.chart-container {
+    background: white;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+.chart-container.chart-full { grid-column: 1 / -1; }
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+.chart-header h3 { color: var(--gray-800); font-size: 1.125rem; }
+.top-lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
+    gap: 1.5rem;
+}
+.top-list {
+    background: white;
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+.top-list h3 { margin-bottom: 1rem; color: var(--gray-800); }
+.reports-section {
+    background: white;
+    padding: 2rem;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+}
+.reports-section h3 { margin-bottom: 1.5rem; color: var(--gray-800); }
+.reports-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+}
+.report-card {
+    border: 2px solid var(--gray-200);
+    padding: 1.5rem;
+    border-radius: var(--radius);
+    text-align: center;
+}
+.report-card h4 { color: var(--primary); margin-bottom: 0.5rem; }
+.report-card p { color: var(--gray-600); font-size: 0.875rem; margin-bottom: 1rem; }
+.report-card select {
+    width: 100%;
+    margin-bottom: 1rem;
+    padding: 0.5rem;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius);
+}
+/* Iconos para tarjetas (ajuste rápido) */
+.stat-card .stat-icon {
+    font-size: 3rem;
+    font-style: normal;
+}
+.alert-card h3 {
+    color: var(--danger);
+}
+.stat-info h3 {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary);
+}
+.stat-info p {
+    font-size: 0.875rem;
+    color: var(--gray-600);
+}
+
+@media (max-width: 768px) {
+    .charts-grid,
+    .top-lists {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
+
+{% block scripts %}
+<script>
+
+// (Aquí iría el script que tenías al final sobre Chart.js, si aún lo usas)
+document.addEventListener('DOMContentLoaded', function() {
+    const tabEstadisticas = document.querySelector('[data-tab="estadisticas"]');
+    if (tabEstadisticas) {
+        tabEstadisticas.addEventListener('click', function() {
+            // Aquí llamarías a la función que inicializa los gráficos
+            // ej: if (typeof inicializarGraficos === 'function') inicializarGraficos();
+        });
+    }
+});
+</script><script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% endblock %}

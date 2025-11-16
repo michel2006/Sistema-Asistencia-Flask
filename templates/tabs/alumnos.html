@@ -1,0 +1,90 @@
+
+<div class="card-like">
+  <form method="post" action="{{ url_for('students_create') }}" id="form-alumno">
+    <div class="row g-3">
+      <div class="col-12"><div class="form-section-title">1) Seleccioná ciclo, carrera (si aplica) y curso</div></div>
+      <div class="col-md-4">
+        <label class="form-label d-block">Ciclo</label>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="cycle_radio" id="cycle-basico" value="1">
+          <label class="form-check-label" for="cycle-basico">Ciclo Básico</label>
+        </div>
+        <div class="form-check form-check-inline">
+          <input class="form-check-input" type="radio" name="cycle_radio" id="cycle-superior" value="2">
+          <label class="form-check-label" for="cycle-superior">Ciclo Superior</label>
+        </div>
+        <input type="hidden" name="cycle_id" id="cycle-id">
+      </div>
+      <div class="col-md-4" id="career-wrap" style="display:none;">
+        <label class="form-label">Carrera (solo Superior)</label>
+        <select class="form-select" id="career-select" name="career_id">
+          <option value="">— Elegir —</option>
+          <option value="1">Técnico/a en Informática Profesional y Personal</option>
+          <option value="2">Técnico Químico</option>
+          <option value="3">Técnico en Electromecánica</option>
+          <option value="4">Maestro Mayor de Obras</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Curso</label>
+        <select class="form-select" id="course-select" name="course_id"></select>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="col-12"><div class="form-section-title">2) Datos del alumno</div></div>
+      <div class="col-md-3">
+        <label class="form-label">DNI</label>
+        <input class="form-control" name="dni" required autocomplete="off">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Nombre</label>
+        <input class="form-control" name="nombre" required autocomplete="off">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Apellido</label>
+        <input class="form-control" name="apellido" required autocomplete="off">
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Turno</label>
+        <select class="form-select" name="turno" required>
+          <option>Mañana</option>
+          <option>Tarde</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Preceptor</label>
+        <select class="form-select" name="preceptor_id" id="preceptor-select">
+          <option value="">— Elegir —</option>
+        </select>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Cantidad de alumnos a cargar</label>
+        <input class="form-control" type="number" min="1" id="bulk-total" placeholder="Ej: 25">
+        <div class="form-text">Te permitirá repetir la carga sin volver a elegir el curso.</div>
+      </div>
+      <div class="col-md-4 align-self-end">
+        <span id="bulk-remaining" class="badge badge-soft p-2 hide"></span>
+      </div>
+
+      <div class="col-12">
+        <button class="btn btn-success mt-2">Guardar alumno</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<hr>
+
+<div class="card-like mt-3">
+  <div class="row g-3 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label">Ver alumnos del curso</label>
+      <select class="form-select" id="course-view-select"></select>
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-outline-primary" id="btn-cargar-alumnos">Cargar lista</button>
+    </div>
+  </div>
+  <ul class="list-group mt-3" id="lista-alumnos"></ul>
+</div>

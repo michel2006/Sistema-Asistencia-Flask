@@ -1,0 +1,299 @@
+<div id="modalAlumno" class="modal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h3 id="modalAlumnoTitle">Registrar Nuevo Alumno</h3>
+            <button class="modal-close" onclick="cerrarModal('modalAlumno')">&times;</button>
+        </div>
+        
+        <form method="POST" action="{{ url_for('crear_alumno') }}" id="formAlumno">
+            <input type="hidden" name="student_id" id="student_id">
+            
+            <div class="modal-body">
+                <div class="form-section">
+                    <h4>📋 Datos Personales</h4>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="alumno_dni">DNI *</label>
+                            <input 
+                                type="text" 
+                                name="dni" 
+                                id="alumno_dni" 
+                                required 
+                                placeholder="Ej: 45123456"
+                                pattern="[0-9]{7,8}"
+                                title="DNI debe tener 7 u 8 dígitos"
+                            >
+                            <small class="form-hint">Solo números, sin puntos</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alumno_nombre">Nombre *</label>
+                            <input 
+                                type="text" 
+                                name="nombre" 
+                                id="alumno_nombre" 
+                                required 
+                                placeholder="Nombre del alumno"
+                            >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alumno_apellido">Apellido *</label>
+                            <input 
+                                type="text" 
+                                name="apellido" 
+                                id="alumno_apellido" 
+                                required 
+                                placeholder="Apellido del alumno"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="alumno_fecha_nacimiento">Fecha de Nacimiento</label>
+                            <input type="date" name="fecha_nacimiento" id="alumno_fecha_nacimiento">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alumno_edad">Edad</label>
+                            <input type="text" id="alumno_edad" readonly placeholder="Se calcula sola" class="form-control-readonly">
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>🎓 Datos Académicos</h4>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="alumno_cycle">Ciclo *</label>
+                            
+                            <select name="ciclo_id" id="alumno_cycle" required onchange="cargarCarrerasModal(); cargarCursosModal();">
+                                <option value="">Seleccionar ciclo...</option>
+                                {% for cycle in cycles %}
+                                <option value="{{ cycle.id }}">{{ cycle.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alumno_career">Carrera</label>
+                            <select name="carrera_id" id="alumno_career" onchange="cargarCursosModal()" disabled>
+                                <option value="">Ciclo Básico (sin carrera)</option>
+                                {% for career in careers %}
+                                <option value="{{ career.id }}">{{ career.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-hint">Solo para Ciclo Superior</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="alumno_course">Curso *</label>
+                            <select name="curso_id" id="alumno_course" required>
+                                <option value="">Primero selecciona ciclo</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alumno_turno">Turno *</label>
+                            <select name="turno" id="alumno_turno" required onchange="cargarPreceptoresModal()">
+                                <option value="">Seleccionar turno...</option>
+                                <option value="Mañana">Mañana</option>
+                                <option value="Tarde">Tarde</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alumno_preceptor">Preceptor Asignado</label>
+                            <select name="preceptor_id" id="alumno_preceptor">
+                                <option value="">Sin asignar</option>
+                            </select>
+                            <small class="form-hint">Opcional - Se puede asignar después</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>📝 Información Adicional (Opcional)</h4>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="alumno_telefono">Teléfono de Contacto</label>
+                            <input 
+                                type="tel" 
+                                name="telefono" 
+                                id="alumno_telefono" 
+                                placeholder="Ej: 385-4123456"
+                            >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="alumno_email">Email</label>
+                            <input 
+                                type="email" 
+                                name="email" 
+                                id="alumno_email" 
+                                placeholder="alumno@ejemplo.com"
+                            >
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="alumno_observaciones">Observaciones</label>
+                        <textarea 
+                            name="observaciones" 
+                            id="alumno_observaciones" 
+                            rows="3"
+                            placeholder="Notas adicionales sobre el alumno..."
+                        ></textarea>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-success">
+                    <span id="btnAlumnoText">✓ Registrar Alumno</span>
+                </button>
+                <button type="button" class="btn btn-outline" onclick="cerrarModal('modalAlumno')">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function calcularEdad(fechaNacimiento) {
+    if (!fechaNacimiento) return '';
+    const hoy = new Date();
+    const cumple = new Date(fechaNacimiento);
+    let edad = hoy.getFullYear() - cumple.getFullYear();
+    const m = hoy.getMonth() - cumple.getMonth();
+    if (m < 0 || (m === 0 && hoy.getDate() < cumple.getDate())) {
+        edad--;
+    }
+    return edad >= 0 ? edad : '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const fechaNacimientoInput = document.getElementById('alumno_fecha_nacimiento');
+    const edadInput = document.getElementById('alumno_edad');
+
+    if (fechaNacimientoInput && edadInput) {
+        fechaNacimientoInput.addEventListener('change', function() {
+            edadInput.value = calcularEdad(this.value);
+        });
+    }
+});
+
+
+// Funciones específicas del modal de alumno
+function cargarCarrerasModal() {
+    const cycleId = document.getElementById('alumno_cycle').value;
+    const careerSelect = document.getElementById('alumno_career');
+    
+    // Si es ciclo básico, deshabilitar carreras
+    if (cycleId === '1') { // Asumiendo que 1 es Ciclo Básico
+        careerSelect.value = '';
+        careerSelect.disabled = true;
+    } else {
+        careerSelect.disabled = false;
+    }
+}
+
+// (Esto está DENTRO de modal_alumno.html)
+
+function cargarCursosModal() {
+    const cycleId = document.getElementById('alumno_cycle').value;
+    const careerId = document.getElementById('alumno_career').value;
+     
+    if (!cycleId) {
+        document.getElementById('alumno_course').innerHTML = '<option value="">Primero selecciona ciclo</option>';
+        return;
+    }
+    
+    // ----- (Tu código ya está corregido aquí) -----
+    fetch(`/api/cursos?ciclo_id=${cycleId}&carrera_id=${careerId || ''}`)
+        .then(r => r.json())
+        .then(courses => {
+            const select = document.getElementById('alumno_course');
+            select.innerHTML = '<option value="">Seleccionar curso...</option>' +
+                courses.map(c => `<option value="${c.id}">${c.etiqueta}</option>`).join('');
+        })
+        .catch(err => {
+            console.error('Error cargando cursos:', err);
+            mostrarError('Error al cargar cursos');
+        });
+}
+
+function cargarPreceptoresModal() {
+    const turno = document.getElementById('alumno_turno').value;
+    
+    if (!turno) return;
+    
+    fetch('/api/preceptores')
+        .then(r => r.json())
+        .then(preceptores => {
+            const select = document.getElementById('alumno_preceptor');
+            const filtrados = preceptores.filter(p => {
+                // ----- (Tu código ya está corregido aquí) -----
+                if (turno === 'Mañana') return p.turno_maniana;
+                if (turno === 'Tarde') return p.turno_tarde;
+                return false;
+            });
+            
+            select.innerHTML = '<option value="">Sin asignar</option>' +
+                filtrados.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+        })
+        .catch(err => {
+            console.error('Error cargando preceptores:', err);
+        });
+}
+
+// Función para editar alumno (llamada desde tabla)
+function editarAlumno(studentId) {
+    document.getElementById('modalAlumnoTitle').textContent = 'Editar Alumno';
+    document.getElementById('btnAlumnoText').textContent = '✓ Actualizar Alumno';
+    document.getElementById('formAlumno').action = '/students/update';
+    document.getElementById('student_id').value = studentId; // El endpoint /students/update no existe, esto necesitará un endpoint de actualización
+    
+    // Cargar datos del alumno (implementar endpoint)
+    fetch(`/api/student/${studentId}`)
+        .then(r => r.json())
+        .then(student => {
+            document.getElementById('alumno_dni').value = student.dni;
+            document.getElementById('alumno_nombre').value = student.nombre;
+            document.getElementById('alumno_apellido').value = student.apellido;
+            document.getElementById('alumno_cycle').value = student.cycle_id;
+            cargarCarrerasModal();
+            document.getElementById('alumno_career').value = student.career_id || '';
+            cargarCursosModal();
+            setTimeout(() => {
+                document.getElementById('alumno_course').value = student.course_id;
+                document.getElementById('alumno_turno').value = student.turno;
+                cargarPreceptoresModal();
+                setTimeout(() => {
+                    document.getElementById('alumno_preceptor').value = student.preceptor_id || '';
+                }, 300);
+            }, 500);
+        })
+        .catch(err => {
+            console.error('Error cargando alumno:', err);
+            mostrarError('Error al cargar datos del alumno');
+        });
+    
+    abrirModal('modalAlumno');
+}
+
+// Reset al cerrar
+document.getElementById('modalAlumno').addEventListener('hidden', function() {
+    document.getElementById('modalAlumnoTitle').textContent = 'Registrar Nuevo Alumno';
+    document.getElementById('btnAlumnoText').textContent = '✓ Registrar Alumno';
+    document.getElementById('formAlumno').action = '{{ url_for("crear_alumno") }}';
+    document.getElementById('student_id').value = '';
+    document.getElementById('alumno_career').disabled = false;
+});
+</script>

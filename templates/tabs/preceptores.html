@@ -1,0 +1,89 @@
+<!-- Este archivo no se usa directamente, su contenido se ha integrado en dashboard.html -->
+<!-- Se mantiene como referencia, pero la lógica principal está en la pestaña "Preceptores" de dashboard.html -->
+
+<!-- ================================================================== -->
+<!-- FORMULARIO PARA CREAR UN NUEVO PRECEPTOR -->
+<!-- Este formulario ahora está dentro de un modal en dashboard.html -->
+<!-- ================================================================== -->
+<form method="post" action="{{ url_for('crear_preceptor') }}" id="form-preceptor">
+    <div class="form-section">
+        <h4>Datos del Preceptor</h4>
+        <div class="form-row">
+            <div class="form-group required">
+                <label for="preceptor-dni">DNI</label>
+                <input class="form-control" name="dni" id="preceptor-dni" required pattern="[0-9]{7,8}" title="DNI debe tener 7 u 8 dígitos">
+            </div>
+            <div class="form-group required">
+                <label for="preceptor-nombre">Nombre</label>
+                <input class="form-control" name="nombre" id="preceptor-nombre" required>
+            </div>
+            <div class="form-group required">
+                <label for="preceptor-apellido">Apellido</label>
+                <input class="form-control" name="apellido" id="preceptor-apellido" required>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-section">
+        <h4>Turnos de Trabajo</h4>
+        <div class="form-group">
+            <div class="form-check-group">
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="turno_maniana" id="t-manana">
+                    <label class="form-check-label" for="t-manana">Turno Mañana</label>
+                </div>
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="turno_tarde" id="t-tarde">
+                    <label class="form-check-label" for="t-tarde">Turno Tarde</label>
+                </div>
+            </div>
+            <small class="form-hint">Selecciona al menos un turno.</small>
+        </div>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="btn btn-success">✓ Guardar Preceptor</button>
+    </div>
+</form>
+
+<!-- ================================================================== -->
+<!-- FORMULARIO PARA ASIGNAR CURSOS A UN PRECEPTOR -->
+<!-- Esto debería estar en un modal separado que se abre al hacer clic en "Asignar Cursos" -->
+<!-- ================================================================== -->
+<hr class="my-4">
+
+<form method="post" action="{{ url_for('asignar_preceptor') }}">
+    <div class="form-section">
+        <h4>Asignar Cursos a Preceptor</h4>
+        <div class="form-row">
+            <div class="form-group required">
+                <label for="preceptor-assign">Preceptor</label>
+                <select class="form-select" name="preceptor_id" id="preceptor-assign" required>
+                    <!-- Opciones cargadas con JS -->
+                </select>
+            </div>
+            <div class="form-group required">
+                <label for="course-assign">Curso</label>
+                <select class="form-select" name="course_id" id="course-assign" required>
+                    <!-- Opciones cargadas con JS -->
+                </select>
+            </div>
+            <div class="form-group required">
+                <label for="turno-assign">Turno</label>
+                <select class="form-select" name="turno" id="turno-assign" required>
+                    <option value="">Seleccionar...</option>
+                    <option>Mañana</option>
+                    <option>Tarde</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Asignar Curso</button>
+    </div>
+</form>
+
+<!-- ================================================================== -->
+<!-- TABLA DE PRECEPTORES -->
+<!-- Esta tabla ya está definida en dashboard.html y se llena con JS -->
+<!-- ================================================================== -->

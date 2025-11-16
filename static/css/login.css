@@ -1,0 +1,130 @@
+/* ============================================ */
+/* ESTILOS DE LOGIN (Fondo Blanco, Ancho 80%) */
+/* ============================================ */
+body, html {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100vh;
+    background: #ffffff; 
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    display: flex;
+    align-items: flex-start; /* <-- CAMBIA ESTO */
+    justify-content: center;
+    padding-top: 0vh; /* <-- AÑADE ESTO (ajusta 10vh si lo quieres más o menos abajo) */
+}
+
+.login-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    width: 100%; /* Asegura que el contenedor ocupe todo */
+}
+
+.login-box {
+    background: transparent;
+    border-radius: 15px;
+    box-shadow: none;
+    border: none;
+    
+    /* --- ESTA ES LA REGLA "BULLDOZER" --- */
+    width: 80% !important;
+    max-width: none !important; /* Anula cualquier max-width de otro archivo */
+    
+    overflow: hidden;
+}
+
+.login-header {
+    background: transparent;
+    color: #252525;
+    padding: 40px 30px 10px 30px; /* <-- Relleno inferior reducido */
+    text-align: center;
+}
+
+.logo {
+    width: 150px; 
+    height: auto;
+    margin-bottom: 0;
+}
+
+.login-header h2 {
+    margin: 0 0 5px;
+    font-size: 30px;
+    color: #333;
+}
+
+.login-header h3 {
+    margin: 0 0 5px;
+    font-size: 22px;
+    color: #636060;
+}
+
+.login-header p {
+    opacity: 0.9;
+    font-size: 20px;
+    color: #666;
+}
+
+.login-form {
+    padding: 40px 30px;
+}
+
+.form-group {
+    margin-bottom: 25px;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #333;
+}
+
+.label-icon {
+    font-size: 18px;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: all 0.3s;
+}
+
+.form-group input:focus {
+    outline: none;
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+}
+
+.btn-block {
+    width: 100%;
+    padding: 14px;
+    font-size: 16px;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.938rem;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+.btn-primary {
+    background: #667eea;
+    color: white;
+}
+.btn-primary:hover {
+    background: #5568d3;
+}
+
+.login-footer {
+    display: none;
+}

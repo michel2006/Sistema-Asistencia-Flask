@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iniciar Sesión - Sistema de Asistencia</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+
+<div class="login-container">
+    <div class="login-box">
+        <div class="login-header">
+            <img src="{{ url_for('static', filename='img/escudo.png') }}" alt="Logo Escuela" class="logo">
+            <h2>Escuela Técnica N°2 Ing. Sgo. Barabino</h2>
+            <h3>Sistema de Asistencia Escolar</h3>
+            <p>Gestión de Asistencia Escolar Inteligente</p>
+        </div>
+
+        <form method="POST" action="{{ url_for('login') }}" class="login-form">
+            <div class="form-group">
+                <label for="username">
+                    <span class="label-icon">📧</span>
+                    Correo Electrónico
+                </label>
+                <input 
+                    type="email" 
+                    id="email" 
+                    name="email" 
+                    required 
+                    autofocus
+                    placeholder="Ingrese su usuario"
+                >
+            </div>
+
+            <div class="form-group">
+                <label for="password">
+                    <span class="label-icon">🔒</span>
+                    Contraseña
+                </label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    required
+                    placeholder="Ingrese su contraseña"
+                >
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-block">
+                Iniciar Sesión
+            </button>
+        </form>
+
+        <div class="login-footer" style="display: none;">
+            ...
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

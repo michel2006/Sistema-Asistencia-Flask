@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Sistema de Asistencia{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    {% block head_extra %}{% endblock %}
+</head>
+
+<body>
+
+{% if current_user.is_authenticated %}
+    <nav class="navbar">
+        <div class="navbar-menu">
+            <div class="navbar-brand">
+                <h1>
+                    <img src="{{ url_for('static', filename='img/escudo.png') }}" alt="Logo" class="navbar-logo">
+                    Sistema de Asistencia
+                </h1>
+            </div>
+            
+            <div class="user-info">
+                <span class="welcome">
+                    Bienvenido, <strong>{{ current_user.username }}</strong>
+                </span>
+                <span class="badge badge-{{ current_user.rol }}">
+                    {{ current_user.rol | replace('_', ' ') | title }}
+                </span>
+            </div>
+
+            <div class="nav-links">
+                <a href="{{ url_for('dashboard') }}" class="nav-link">🏠 Inicio</a>
+                <a href="{{ url_for('logout') }}" class="nav-link logout">🚪 Salir</a>
+            </div>
+        </div>
+    </nav>
+{% endif %}
+
+<div class="flash-container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="flash flash-{{ category }}">
+                    {{ message }}
+                    <button onclick="this.parentElement.remove();">×</button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+</div>
+
+<main class="main-content">
+    {% block content %}{% endblock %}
+</main>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+{% if current_user.is_authenticated %}
+    <script id="user-role-data" type="application/json">
+        {{ {'isJefe': current_user.es_jefe()} | tojson }}
+    </script>
+{% else %}
+    <script id="user-role-data" type="application/json">
+        {{ {'isJefe': false} | tojson }}
+    </script>
+{% endif %}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Auto-cerrar mensajes flash
+    setTimeout(() => {
+        document.querySelectorAll('.flash').forEach(flash => {
+            if (flash.parentElement) { // Chequea si todavía existe
+                flash.style.animation = 'slideOut 0.3s forwards';
+                setTimeout(() => flash.remove(), 300);
+            }
+        });
+    }, 5000);
+
+    // Leer datos del usuario desde JSON seguro
+    const roleDataEl = document.getElementById('user-role-data');
+    let isJefe = false;
+
+    if (roleDataEl) {
+        try {
+            const roleData = JSON.parse(roleDataEl.textContent);
+            isJefe = roleData.isJefe;
+        } catch (err) {
+            console.error("Error al leer los datos del rol del usuario:", err);
+        }
+    }
+    window.isJefe = isJefe; // Hacerlo global para otros scripts
+});
+</script>
+
+{% block scripts %}{% endblock %}
+
+</body>
+</html>

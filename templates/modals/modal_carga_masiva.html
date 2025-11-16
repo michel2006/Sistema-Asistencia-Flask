@@ -1,0 +1,347 @@
+<div id="modalCargaMasiva" class="modal">
+    <div class="modal-content modal-large">
+        <div class="modal-header">
+            <h3>📚 Carga Masiva de Alumnos</h3>
+            <button class="modal-close" onclick="cerrarModal('modalCargaMasiva')">&times;</button>
+        </div>
+        
+        <form method="POST" action="{{ url_for('preparar_carga_alumnos') }}" id="formCargaMasiva">
+            <div class="modal-body">
+                <div class="info-box info-box-primary">
+                    <h4>ℹ️ ¿Cómo funciona?</h4>
+                    <ol>
+                        <li>Selecciona el <strong>ciclo</strong>, <strong>carrera</strong> y <strong>curso</strong></li>
+                        <li>Indica <strong>cuántos alumnos</strong> vas a registrar</li>
+                        <li>Completa los datos de cada alumno uno por uno</li>
+                        <li>Los datos de curso y turno se mantienen, solo cambiarán los datos personales</li>
+                    </ol>
+                </div>
+
+                <div class="form-section">
+                    <h4>📋 Selecciona el Curso</h4>
+                    
+                    <div class="form-row">
+                        <div class="form-group required">
+                            <label for="carga_ciclo">Ciclo *</label>
+                            <select name="ciclo_id" id="carga_ciclo" required onchange="cargarCarrerasCarga()">
+                                <option value="">Seleccionar ciclo...</option>
+                                {% for ciclo in cycles %}
+                                <option value="{{ ciclo.id }}">{{ ciclo.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="carga_carrera">Carrera</label>
+                            <select name="carrera_id" id="carga_carrera" disabled onchange="cargarCursosCarga()">
+                                <option value="">Ciclo Básico (sin carrera)</option>
+                                {% for carrera in careers %}
+                                <option value="{{ carrera.id }}">{{ carrera.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                            <small class="form-hint">Solo para Ciclo Superior</small>
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group required">
+                            <label for="carga_curso">Curso *</label>
+                            <select name="curso_id" id="carga_curso" required>
+                                <option value="">Primero selecciona ciclo...</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group required">
+                            <label for="carga_turno">Turno *</label>
+                            <select name="turno" id="carga_turno" required onchange="cargarPreceptoresCarga()">
+                                <option value="">Seleccionar turno...</option>
+                                <option value="Mañana">Mañana</option>
+                                <option value="Tarde">Tarde</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="carga_preceptor">Preceptor</label>
+                            <select name="preceptor_id" id="carga_preceptor">
+                                <option value="">Sin asignar</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>🔢 Cantidad de Alumnos</h4>
+                    
+                    <div class="cantidad-input-group">
+                        <label for="carga_cantidad">¿Cuántos alumnos vas a registrar? *</label>
+                        <div class="cantidad-control">
+                            <button type="button" class="btn-cantidad" onclick="ajustarCantidad(-1)">➖</button>
+                            <input 
+                                type="number" 
+                                name="cantidad" 
+                                id="carga_cantidad" 
+                                min="1" 
+                                max="50" 
+                                value="1" 
+                                required
+                                class="input-cantidad"
+                            >
+                            <button type="button" class="btn-cantidad" onclick="ajustarCantidad(1)">➕</button>
+                        </div>
+                        <small class="form-hint">Máximo: 50 alumnos por carga</small>
+                    </div>
+
+                    <div class="preview-carga" id="previewCarga" style="display:none;">
+                        <div class="preview-icon">📝</div>
+                        <h5>Se registrarán <span id="preview_cantidad">0</span> alumnos</h5>
+                        <p id="preview_curso">-</p>
+                    </div>
+                </div>
+
+                <div class="warning-box">
+                    <strong>⚠️ Importante:</strong>
+                    <ul>
+                        <li>Asegúrate de tener los datos de todos los alumnos antes de comenzar</li>
+                        <li>No cierres el navegador hasta completar el registro</li>
+                        <li>Si cancelas, solo se guardarán los alumnos ya registrados</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-success btn-lg" id="btnIniciarCarga">
+                    🚀 Iniciar Carga Masiva
+                </button>
+                <button type="button" class="btn btn-outline" onclick="cerrarModal('modalCargaMasiva')">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.info-box-primary {
+    background: var(--white);
+    color: var(--gray-800);
+    border: 1px solid var(--gray-200);
+    padding: 1.5rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+}
+.info-box-primary h4 {
+    color: var(--primary);
+    margin-bottom: 1rem;
+}
+.info-box-primary li::marker {
+    color: var(--primary);
+    font-weight: bold;
+}
+.info-box-primary ol { margin-left: 1.5rem; }
+.info-box-primary li { margin: 0.5rem 0; }
+.cantidad-input-group {
+    text-align: center;
+    padding: 2rem;
+    background: #f5f7fa;
+    border-radius: 10px;
+}
+.cantidad-input-group label {
+    display: block;
+    font-size: 1.25rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    color: #333;
+}
+.cantidad-control {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.btn-cantidad {
+    width: 50px;
+    height: 50px;
+    border: none;
+    background: #667eea;
+    color: white;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+.btn-cantidad:hover {
+    background: #5568d3;
+    transform: scale(1.1);
+}
+.btn-cantidad:active { transform: scale(0.95); }
+.input-cantidad {
+    width: 120px;
+    height: 60px;
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+    border: 3px solid #667eea;
+    border-radius: 10px;
+    color: #667eea;
+}
+.input-cantidad:focus {
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.2);
+}
+.preview-carga {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: white;
+    border: 2px solid #4CAF50;
+    border-radius: 10px;
+    text-align: center;
+}
+.preview-icon { font-size: 3rem; margin-bottom: 1rem; }
+.preview-carga h5 {
+    color: #4CAF50;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+}
+.preview-carga p {
+    color: #666;
+    font-size: 1.125rem;
+}
+.warning-box {
+    background: #fff3cd;
+    border-left: 4px solid #ff9800;
+    padding: 1rem;
+    border-radius: 6px;
+    margin-top: 1.5rem;
+}
+.warning-box ul { margin: 0.5rem 0 0 1.5rem; }
+.warning-box li { margin: 0.25rem 0; }
+</style>
+
+<script>
+function ajustarCantidad(delta) {
+    const input = document.getElementById('carga_cantidad');
+    let valor = parseInt(input.value) || 1;
+    valor = Math.max(1, Math.min(50, valor + delta));
+    input.value = valor;
+    actualizarPreview();
+}
+
+function actualizarPreview() {
+    const cantidad = document.getElementById('carga_cantidad').value;
+    const cursoSelect = document.getElementById('carga_curso');
+    const preview = document.getElementById('previewCarga');
+    
+    if (cantidad && cursoSelect.value) {
+        const cursoTexto = cursoSelect.options[cursoSelect.selectedIndex].text;
+        const cicloSelect = document.getElementById('carga_ciclo');
+        const cicloTexto = cicloSelect.options[cicloSelect.selectedIndex].text;
+        const turno = document.getElementById('carga_turno').value;
+        
+        document.getElementById('preview_cantidad').textContent = cantidad;
+        document.getElementById('preview_curso').textContent = 
+            `${cicloTexto} - ${cursoTexto} - Turno ${turno}`;
+        preview.style.display = 'block';
+    } else {
+        preview.style.display = 'none';
+    }
+}
+
+function cargarCarrerasCarga() {
+    const cicloId = document.getElementById('carga_ciclo').value;
+    const carreraSelect = document.getElementById('carga_carrera');
+    
+    if (cicloId === '1') { // Ciclo Básico
+        carreraSelect.value = '';
+        carreraSelect.disabled = true;
+    } else {
+        carreraSelect.disabled = false;
+    }
+    
+    cargarCursosCarga();
+}
+
+// ----- FUNCIÓN ASYNC CORREGIDA -----
+async function cargarCursosCarga() {
+    const cicloId = document.getElementById('carga_ciclo').value;
+    const carreraId = document.getElementById('carga_carrera').value;
+    const selectCurso = document.getElementById('carga_curso');
+    
+    if (!cicloId) {
+        selectCurso.innerHTML = '<option value="">Primero selecciona ciclo...</option>';
+        return;
+    }
+
+    // Construir URL (Corregido a 'ciclo_id')
+    let url = `/api/cursos?ciclo_id=${cicloId}`;
+    if (carreraId) {
+        url += `&carrera_id=${carreraId}`;
+    }
+    url += `&cache_buster=${new Date().getTime()}`; // Cache buster
+
+    try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Respuesta de red no fue OK');
+        const cursos = await response.json();
+
+        console.log("Cursos recibidos (modal_carga):", cursos); // Para depuración
+
+        selectCurso.innerHTML = ''; // Limpiar
+
+        if (cursos.length === 0) {
+            selectCurso.innerHTML = '<option value="">No hay cursos disponibles</option>';
+        } else {
+            selectCurso.innerHTML = '<option value="">Seleccionar curso...</option>';
+            cursos.forEach(c => {
+                const option = document.createElement('option');
+                option.value = c.id;
+                option.textContent = c.etiqueta; // Usamos 'etiqueta'
+                selectCurso.appendChild(option);
+            });
+        }
+        actualizarPreview(); // Llamar al final
+
+    } catch (err) {
+        console.error('Error cargando cursos en modal de carga:', err);
+        if (typeof mostrarError === 'function') {
+            mostrarError('Error al cargar la lista de cursos');
+        }
+    }
+}
+
+// ----- FUNCIÓN CORREGIDA ('turno_maniana') -----
+function cargarPreceptoresCarga() {
+    const turno = document.getElementById('carga_turno').value;
+    if (!turno) return;
+    
+    fetch('/api/preceptores')
+        .then(r => r.json())
+        .then(preceptores => {
+            const select = document.getElementById('carga_preceptor');
+            const filtrados = preceptores.filter(p => {
+                // CORREGIDO a 'turno_maniana' (con 'i')
+                if (turno === 'Mañana') return p.turno_maniana;
+                if (turno === 'Tarde') return p.turno_tarde;
+                return false;
+            });
+            
+            select.innerHTML = '<option value="">Sin asignar</option>' +
+                filtrados.map(p => `<option value="${p.id}">${p.nombre}</option>`).join('');
+        });
+}
+
+// Event listeners
+document.getElementById('carga_cantidad').addEventListener('input', actualizarPreview);
+document.getElementById('carga_curso').addEventListener('change', actualizarPreview);
+document.getElementById('carga_turno').addEventListener('change', actualizarPreview);
+
+// Validación antes de enviar
+document.getElementById('formCargaMasiva').addEventListener('submit', function(e) {
+    const cantidad = parseInt(document.getElementById('carga_cantidad').value);
+    const curso = document.getElementById('carga_curso').selectedOptions[0]?.text || 'el curso seleccionado';
+    
+    if (!confirm(`¿Confirmas iniciar la carga de ${cantidad} alumno(s) en ${curso}?`)) {
+        e.preventDefault();
+    }
+});
+</script>

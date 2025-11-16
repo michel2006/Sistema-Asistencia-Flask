@@ -1,0 +1,92 @@
+<div id="modalPreceptor" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalPreceptorTitle">Registrar Nuevo Preceptor</h3>
+            <button class="modal-close" onclick="cerrarModal('modalPreceptor')">&times;</button>
+        </div>
+        
+        <form method="POST" action="{{ url_for('crear_preceptor') }}" id="formPreceptor">
+            <input type="hidden" name="id" id="preceptor_id">
+            
+            <div class="modal-body">
+                <div class="form-section">
+                    <h4>📋 Datos Personales</h4>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="preceptor_dni">DNI *</label>
+                            <input 
+                                type="text" 
+                                name="dni" 
+                                id="preceptor_dni" 
+                                required 
+                                placeholder="Ej: 25123456"
+                                pattern="[0-9]{7,8}"
+                                title="DNI debe tener 7 u 8 dígitos"
+                            >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="preceptor_nombre">Nombre *</label>
+                            <input 
+                                type="text" 
+                                name="nombre" 
+                                id="preceptor_nombre" 
+                                required 
+                                placeholder="Nombre del preceptor"
+                            >
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="preceptor_apellido">Apellido *</label>
+                            <input 
+                                type="text" 
+                                name="apellido" 
+                                id="preceptor_apellido" 
+                                required 
+                                placeholder="Apellido del preceptor"
+                            >
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>⏰ Turnos y Estado</h4>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Turnos de Trabajo *</label>
+                            <div class="checkbox-group">
+                                <label>
+                                    <input type="checkbox" name="turno_maniana" id="preceptor_turno_manana">
+                                    <span>Turno Mañana</span>
+                                </label>
+                                <label>
+                                    <input type="checkbox" name="turno_tarde" id="preceptor_turno_tarde">
+                                    <span>Turno Tarde</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="form-group" id="preceptor_estado_group" style="display: none;">
+                            <label for="preceptor_estado">Estado</label>
+                            <select name="estado" id="preceptor_estado">
+                                <option value="Activo">Activo</option>
+                                <option value="Inactivo">Inactivo</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="modal-footer">
+                <button type="submit" class="btn btn-success">
+                    <span id="btnPreceptorText">✓ Registrar Preceptor</span>
+                </button>
+                <button type="button" class="btn btn-outline" onclick="cerrarModal('modalPreceptor')">
+                    Cancelar
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

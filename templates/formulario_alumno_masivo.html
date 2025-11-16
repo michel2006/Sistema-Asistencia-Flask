@@ -1,0 +1,245 @@
+{% extends 'base.html' %}
+
+{% block title %}Carga Masiva - Alumno {{ indice_actual }}/{{ total }}{% endblock %}
+
+{% block head_extra %}
+<style>
+    :root { --ancho-progreso: {{ porcentaje }}%; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <h1>Carga Masiva de Alumnos</h1>
+        <a href="{{ url_for('cancelar_carga_alumnos') }}" class="btn btn-danger" onclick="return confirm('¿Estás seguro de cancelar la carga? Se guardarán los alumnos ya registrados.')">
+            ❌ Cancelar Carga
+        </a>
+    </div>
+
+    <div class="carga-masiva-container">
+        <!-- Barra de Progreso -->
+        <div class="progress-bar-container">
+            <div class="progress-bar" style="width: var(--ancho-progreso);"></div>
+            <span class="progress-text">
+                Registrando alumno <strong>{{ indice_actual }}</strong> de <strong>{{ total }}</strong>
+            </span>
+        </div>
+
+        <!-- Resumen del Curso -->
+        <div class="info-box info-box-secondary">
+            <div class="info-row">
+                <span><strong>Ciclo:</strong> {{ ciclo }}</span>
+                <span><strong>Carrera:</strong> {{ carrera }}</span>
+            </div>
+            <div class="info-row">
+                <span><strong>Curso:</strong> {{ curso }}</span>
+                <span><strong>Turno:</strong> {{ turno }}</span>
+            </div>
+        </div>
+
+        <!-- Formulario del Alumno -->
+        <form method="POST" action="{{ url_for('registrar_alumno_carga') }}" class="alumno-form">
+            <div class="form-section">
+                <h3>Datos del Alumno #{{ indice_actual }}</h3>
+                
+                <!-- Datos Personales -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="dni">DNI *</label>
+                        <input type="text" name="dni" id="dni" required pattern="[0-9]{7,8}" title="DNI debe tener 7 u 8 dígitos" autofocus>
+                    </div>
+                    <div class="form-group">
+                        <label for="nombre">Nombre *</label>
+                        <input type="text" name="nombre" id="nombre" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="apellido">Apellido *</label>
+                        <input type="text" name="apellido" id="apellido" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="fecha_nacimiento">Fecha de Nacimiento</label>
+                        <input type="date" name="fecha_nacimiento" id="fecha_nacimiento">
+                    </div>
+                    <div class="form-group">
+                        <label for="edad">Edad</label>
+                        <input type="text" id="edad" readonly placeholder="Se calcula sola" class="form-control-readonly">
+                    </div>
+                </div>
+
+                <!-- Datos de Contacto -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="telefono">Teléfono</label>
+                        <input type="tel" name="telefono" id="telefono">
+                    </div>
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input type="email" name="email" id="email">
+                    </div>
+                    <div class="form-group form-group-full">
+                        <label for="direccion">Dirección</label>
+                        <input type="text" name="direccion" id="direccion">
+                    </div>
+                </div>
+
+                <!-- Datos del Tutor -->
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="nombre_tutor">Nombre del Tutor</label>
+                        <input type="text" name="nombre_tutor" id="nombre_tutor">
+                    </div>
+                    <div class="form-group">
+                        <label for="telefono_tutor">Teléfono del Tutor</label>
+                        <input type="tel" name="telefono_tutor" id="telefono_tutor">
+                    </div>
+                </div>
+
+                <!-- Observaciones -->
+                <div class="form-group">
+                    <label for="observaciones">Observaciones</label>
+                    <textarea name="observaciones" id="observaciones" rows="3"></textarea>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-success">
+                    Siguiente Alumno →
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.page-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.page-header h1 {
+    color: #333;
+}
+
+.carga-masiva-container {
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.1);
+    padding: 30px;
+}
+
+.progress-bar-container {
+    width: 100%;
+    background-color: #e0e0e0;
+    border-radius: 25px;
+    margin-bottom: 25px;
+    position: relative;
+    height: 30px;
+}
+
+.progress-bar {
+    height: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 25px;
+    transition: width 0.4s ease-in-out;
+}
+
+.progress-text {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #333;
+    font-weight: bold;
+    text-shadow: 1px 1px 2px white;
+}
+
+.info-box-secondary {
+    background: #f5f7fa;
+    border: 2px solid #e0e0e0;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 25px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-around;
+    gap: 20px;
+    margin-bottom: 10px;
+}
+
+.info-row:last-child {
+    margin-bottom: 0;
+}
+
+.info-row span {
+    font-size: 1rem;
+}
+
+.alumno-form .form-section h3 {
+    color: #667eea;
+    margin-bottom: 20px;
+}
+
+.alumno-form .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    margin-bottom: 20px;
+}
+
+.alumno-form .form-group {
+    margin-bottom: 0;
+}
+
+.alumno-form .form-group-full {
+    grid-column: 1 / -1;
+}
+
+.alumno-form .form-actions {
+    text-align: right;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 2px solid #f0f0f0;
+}
+
+.alumno-form .btn-success {
+    font-size: 1.1rem;
+    padding: 12px 25px;
+}
+</style>
+
+{% block scripts %}
+<script>
+function calcularEdad(fechaNacimiento) {
+    if (!fechaNacimiento) return '';
+    const hoy = new Date();
+    const cumple = new Date(fechaNacimiento);
+    let edad = hoy.getFullYear() - cumple.getFullYear();
+    const m = hoy.getMonth() - cumple.getMonth();
+    if (m < 0 || (m === 0 && hoy.getDate() < cumple.getDate())) {
+        edad--;
+    }
+    return edad >= 0 ? edad : '';
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const fechaNacimientoInput = document.getElementById('fecha_nacimiento');
+    const edadInput = document.getElementById('edad');
+
+    fechaNacimientoInput.addEventListener('change', function() {
+        edadInput.value = calcularEdad(this.value);
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}
